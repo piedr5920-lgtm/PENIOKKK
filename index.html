@@ -1221,8 +1221,10 @@ try{
  $("name").value = saved || tgName.slice(0,18);
 }catch(e){}
 
-// Читаем ID комнаты из Telegram startapp или из #хэша
-room = tg?.initDataUnsafe?.start_param || location.hash.slice(1);
+// Читаем ID комнаты из Telegram startapp или из #хэша (игнорируя служебный хэш Telegram)
+const rawHash = location.hash.slice(1);
+const hashRoom = (rawHash && !rawHash.includes("=")) ? rawHash : "";
+room = inTg ? (tg?.initDataUnsafe?.start_param || "") : hashRoom;
 
 if(room){
  $("create").classList.add("hidden");
