@@ -1076,10 +1076,32 @@ function makePeer(){
   status("Не удалось загрузить PeerJS. Проверьте интернет.");
   return null;
  }
- const p=new Peer();
- p.on("error",e=>{
-  status("Ошибка соединения: "+e.type+
-    ". Проверьте ссылку и интернет.");
+ const p=new Peer({
+  config: {
+   iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+   ]
+  }
+ });
+
+ const t = setTimeout(() => {
+  if (!p.open) {
+   status("Сервер PeerJS не отвечает (таймаут). Попробуйте ещё раз.");
+   try { p.destroy(); } catch(e) {}
+   peer = null;
+   host = false;
+  }
+ }, 10000);
+
+ p.on("open", () => clearTimeout(t));
+
+ p.on("error", e => {
+  clearTimeout(t);
+  status("Ошибка PeerJS: " + e.type + " (" + (e.message || "") + ")");
+  try { p.destroy(); } catch(err) {}
+  peer = null;
+  host = false;
  });
  return p;
 }
